@@ -4,7 +4,6 @@ import com.youtube.dto.channel.*;
 import com.youtube.entity.AttachEntity;
 import com.youtube.entity.ChannelEntity;
 import com.youtube.entity.ProfileEntity;
-import com.youtube.entity.VideoEntity;
 import com.youtube.enums.GeneralStatusEnum;
 import com.youtube.exception.AppBadException;
 import com.youtube.exception.ChannelWithSuchNameExistsException;
@@ -49,8 +48,8 @@ public class ChannelService {
         }
 
         ProfileEntity profile = getProfileById(SpringSecurityUtil.getCurrentProfileId());
-        AttachEntity photo = getAttachById(requestDTO.getPhotoId());
-        AttachEntity banner = getAttachById(requestDTO.getBannerId());
+        AttachEntity photo = getAttachByIdOrNull(requestDTO.getPhotoId());
+        AttachEntity banner = getAttachByIdOrNull(requestDTO.getBannerId());
 
         ChannelEntity channel = new ChannelEntity();
         channel.setName(requestDTO.getName());
@@ -74,8 +73,8 @@ public class ChannelService {
         if (!(channel.getProfileId().equals(profile.getId()))) {
             throw new AppBadException("This not your channel");
         }
-        AttachEntity photo = getAttachById(channelUpdateDTO.getPhotoId());
-        AttachEntity banner = getAttachById(channelUpdateDTO.getBannerId());
+        AttachEntity photo = getAttachByIdOrNull(channelUpdateDTO.getPhotoId());
+        AttachEntity banner = getAttachByIdOrNull(channelUpdateDTO.getBannerId());
 
 
 
@@ -88,10 +87,14 @@ public class ChannelService {
 
         }
         channel.setName(channelUpdateDTO.getName());
-        channel.setPhoto(photo);
-        channel.setPhotoId(photo.getId());
-        channel.setBanner(banner);
-        channel.setBannerId(banner.getId());
+        if (photo != null) {
+            channel.setPhoto(photo);
+            channel.setPhotoId(photo.getId());
+        }
+        if (banner != null) {
+            channel.setBanner(banner);
+            channel.setBannerId(banner.getId());
+        }
         channel.setDescription(channelUpdateDTO.getDescription());
         channelRepository.save(channel);
         channelUpdateDTO.setId(channel.getId());
@@ -126,7 +129,7 @@ public class ChannelService {
         return toDTO(channelEntity);
     }
     public List<ChannelInfoDTO>GetUsersChannelsById(){
-      Integer id=SpringSecurityUtil.getCurrentProfileId();
+        Integer id=SpringSecurityUtil.getCurrentProfileId();
         List<ChannelEntity>  list= channelRepository.getChannelEntitiesByProfileId(id);
         List<ChannelInfoDTO> dtoList = list.stream()
                 .map(e -> toDTO(e))
@@ -184,6 +187,13 @@ public class ChannelService {
 
 
     }
+
+    private AttachEntity getAttachByIdOrNull(String attachId) {
+        if (attachId == null || attachId.isBlank()) {
+            return null;
+        }
+        return attachRepository.findById(attachId).orElse(null);
+    }
     private ProfileEntity getProfileById(Integer id) {
         ProfileEntity isExist = profileRepository.findByIdAndStatusIsActive(id).orElseThrow(() -> {
             throw new AppBadException("Profile not found");
@@ -204,7 +214,7 @@ public class ChannelService {
                 requestDTO.getPhotoId(),
                 requestDTO.getCreatedDate(),
                 requestDTO.getStatus()
-                );
+        );
 
     }
 
