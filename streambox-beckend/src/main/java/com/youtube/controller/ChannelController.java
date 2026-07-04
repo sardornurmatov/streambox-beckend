@@ -42,7 +42,7 @@ public class ChannelController {
     @PutMapping("/change/status/by/id/admin")
     public ResponseEntity<ChannelInfoDTO> changeStatus(
             @RequestBody ChangeChannelStatusDTO dto
-            ) {
+    ) {
         return ResponseEntity.ok(channelService.changeChannelStatusByAdmin(dto));
     }
 
@@ -53,7 +53,12 @@ public class ChannelController {
 
     @GetMapping("/get/by/id/{id}")
     public ResponseEntity<ChannelResponseDTO> getChannelById(@PathVariable String id){
-     return ResponseEntity.ok(channelService.getChannelById(id));
+        return ResponseEntity.ok(channelService.getChannelById(id));
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Boolean> deleteMyChannel(@PathVariable String id) {
+        return ResponseEntity.ok(channelService.deleteMyChannel(id));
     }
 
 }

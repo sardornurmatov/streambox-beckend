@@ -21,10 +21,10 @@ public interface ChannelRepository extends CrudRepository<ChannelEntity, String>
     @Query("from ChannelEntity where status ='ACTIVE' order by createdDate desc")
     Page<ChannelEntity> pagination(Pageable pageable);
 
-    @Query("select ch from ChannelEntity ch where ch.id=:id and ch.status='ACTIVE'")
+    @Query("select ch from ChannelEntity ch where ch.id=:id and ch.status='ACTIVE' and ch.visible=true")
     Optional<ChannelEntity> findByIdAndStatusIsActive(@Param("id") String id);
 
-    @Query("from ChannelEntity where profileId=:id and status='ACTIVE'")
+    @Query("from ChannelEntity where profileId=:id and status='ACTIVE' and visible=true")
     List<ChannelEntity> getChannelEntitiesByProfileId(@Param("id") Integer id);
 
     @Query("from ChannelEntity where id=:channelId and profileId=:profile_id")

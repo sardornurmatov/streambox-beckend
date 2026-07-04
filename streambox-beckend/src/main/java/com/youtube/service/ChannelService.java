@@ -4,6 +4,7 @@ import com.youtube.dto.channel.*;
 import com.youtube.entity.AttachEntity;
 import com.youtube.entity.ChannelEntity;
 import com.youtube.entity.ProfileEntity;
+import com.youtube.entity.VideoEntity;
 import com.youtube.enums.GeneralStatusEnum;
 import com.youtube.exception.AppBadException;
 import com.youtube.exception.ChannelWithSuchNameExistsException;
@@ -48,8 +49,8 @@ public class ChannelService {
         }
 
         ProfileEntity profile = getProfileById(SpringSecurityUtil.getCurrentProfileId());
-        AttachEntity photo = getAttachByIdOrNull(requestDTO.getPhotoId());
-        AttachEntity banner = getAttachByIdOrNull(requestDTO.getBannerId());
+        AttachEntity photo = getAttachById(requestDTO.getPhotoId());
+        AttachEntity banner = getAttachById(requestDTO.getBannerId());
 
         ChannelEntity channel = new ChannelEntity();
         channel.setName(requestDTO.getName());
@@ -73,8 +74,8 @@ public class ChannelService {
         if (!(channel.getProfileId().equals(profile.getId()))) {
             throw new AppBadException("This not your channel");
         }
-        AttachEntity photo = getAttachByIdOrNull(channelUpdateDTO.getPhotoId());
-        AttachEntity banner = getAttachByIdOrNull(channelUpdateDTO.getBannerId());
+        AttachEntity photo = getAttachById(channelUpdateDTO.getPhotoId());
+        AttachEntity banner = getAttachById(channelUpdateDTO.getBannerId());
 
 
 
@@ -179,6 +180,9 @@ public class ChannelService {
 
     }
     private AttachEntity getAttachById(String photoId) {
+        if (photoId == null) {
+            return null;
+        }
         AttachEntity isExist = attachRepository.findById(photoId).orElseThrow(() -> {
             throw new AppBadException("Attach not found");
 
@@ -186,13 +190,6 @@ public class ChannelService {
         return isExist;
 
 
-    }
-
-    private AttachEntity getAttachByIdOrNull(String attachId) {
-        if (attachId == null || attachId.isBlank()) {
-            return null;
-        }
-        return attachRepository.findById(attachId).orElse(null);
     }
     private ProfileEntity getProfileById(Integer id) {
         ProfileEntity isExist = profileRepository.findByIdAndStatusIsActive(id).orElseThrow(() -> {
@@ -220,5 +217,21 @@ public class ChannelService {
 
     public boolean isProfileChannelOwner(Integer profileId, String channelId) {
         return channelRepository.findByIdAndProfileId(channelId, profileId) != null;
+    }
+
+    /**
+     * Kanal egasi o'z kanalini o'chirishi uchun. Haqiqiy (hard) o'chirish emas —
+     * "visible" flagini false qilib qo'yamiz (soft delete), shunda kanalga
+     * bog'liq videolar/obunalar ma'lumot bazasida buzilmaydi.
+     */
+    public boolean deleteMyChannel(String channelId) {
+        Integer currentProfileId = SpringSecurityUtil.getCurrentProfileId();
+        ChannelEntity channel = getJustChannelById(channelId);
+        if (!channel.getProfileId().equals(currentProfileId)) {
+            throw new AppBadException("Bu kanal sizga tegishli emas");
+        }
+        channel.setVisible(Boolean.FALSE);
+        channelRepository.save(channel);
+        return true;
     }
 }

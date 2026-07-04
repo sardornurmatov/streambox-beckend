@@ -89,7 +89,7 @@ public class VideoService {
         video.setStatus(dto.getStatus());
         video.setCategoryId(dto.getCategoryId());
         if (!video.getPreviewAttachId().equals(dto.getPreviewAttachId())) {
-            boolean ok = attachService.delete(video.getAttachId());
+            boolean ok = attachService.delete(video.getPreviewAttachId());
             if (!ok) {
                 throw new AppBadException("Something went wrong");
             }
@@ -187,7 +187,7 @@ public class VideoService {
     }
 
     public VideoFullInfoDTO getById(String videoId) {
-        VideoFullInfoMapper mapper = videoRepository.getByIdWithFull(videoId, SpringSecurityUtil.getCurrentProfileId());
+        VideoFullInfoMapper mapper = videoRepository.getByIdWithFull(videoId, SpringSecurityUtil.getCurrentProfileIdOrNull());
         if(mapper == null){
             throw new ItemNotFoundException("Video not found");
         }
@@ -212,12 +212,12 @@ public class VideoService {
         }
 
         if(mapper.getVideo() != null){
-           dto.setDuration(mapper.getVideo().getDuration());
+            dto.setDuration(mapper.getVideo().getDuration());
 
-           dto.setVideo(new AttachShortInfoDTO(
-                   mapper.getVideo().getId(),
-                   attachService.openURL(mapper.getVideo().getId())
-           ));
+            dto.setVideo(new AttachShortInfoDTO(
+                    mapper.getVideo().getId(),
+                    attachService.openURL(mapper.getVideo().getId())
+            ));
         }
 
         if(mapper.getChannel() != null){
@@ -231,8 +231,8 @@ public class VideoService {
         dto.setLikeInfo(new LikeFullDTO(
                 mapper.getLikeCount(),
                 mapper.getDislikeCount(),
-                videoLikeService.isUserLikedVideo(SpringSecurityUtil.getCurrentProfileId(), dto.getId(), EmotionEnum.LIKE),
-                videoLikeService.isUserLikedVideo(SpringSecurityUtil.getCurrentProfileId(), dto.getId(), EmotionEnum.DISLIKE)
+                videoLikeService.isUserLikedVideo(SpringSecurityUtil.getCurrentProfileIdOrNull(), dto.getId(), EmotionEnum.LIKE),
+                videoLikeService.isUserLikedVideo(SpringSecurityUtil.getCurrentProfileIdOrNull(), dto.getId(), EmotionEnum.DISLIKE)
         ));
 
         return dto;

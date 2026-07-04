@@ -30,7 +30,7 @@ public class SubscriptionService {
 
     public String create(SubscriptionDTO dto) {
         Integer currentProfileId = SpringSecurityUtil.getCurrentProfileId();
-        if (channelRepository.existsByIdAndVisibleTrue(dto.getChannelId(), Boolean.TRUE)) {
+        if (!channelRepository.existsByIdAndVisibleTrue(dto.getChannelId(), Boolean.TRUE)) {
             throw new ItemNotFoundException("Channel not found");
         }
 
@@ -62,7 +62,7 @@ public class SubscriptionService {
     }
 
     public String changeNotification(SubscriptionDTO dto) {
-        if (channelRepository.existsByIdAndVisibleTrue(dto.getChannelId(), Boolean.TRUE)) {
+        if (!channelRepository.existsByIdAndVisibleTrue(dto.getChannelId(), Boolean.TRUE)) {
             throw new ItemNotFoundException("Channel not found");
         }
 
