@@ -3,12 +3,13 @@ package com.youtube.controller;
 import com.youtube.dto.video.*;
 import com.youtube.service.VideoService;
 import jakarta.validation.Valid;
-import org.apache.coyote.Response;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 @RestController
 @RequestMapping("/api/v1/video")
@@ -22,10 +23,11 @@ public class VideoController {
         return ResponseEntity.ok(videoService.create(dto));
     }
 
-    @PutMapping("/update/detail/{videoId}")
+    @PutMapping(value = "/update/detail/{videoId}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<String> updateDetail(@PathVariable String videoId,
-                                               @Valid @RequestBody VideoDetailUpdateDTO dto) {
-        return ResponseEntity.ok(videoService.updateDetail(videoId, dto));
+                                               @Valid @ModelAttribute VideoDetailUpdateDTO dto,
+                                               @RequestParam("file") MultipartFile file) {
+        return ResponseEntity.ok(videoService.updateDetail(videoId, dto, file));
     }
 
     @PutMapping("/update/status")
@@ -34,7 +36,7 @@ public class VideoController {
     }
 
     @PutMapping("/increase/view-count/{videoId}")
-    public ResponseEntity<Integer> increaseViewCount(@PathVariable String videoId) {
+    public ResponseEntity<Long> increaseViewCount(@PathVariable String videoId) {
         return ResponseEntity.ok(videoService.increaseViewCount(videoId));
     }
 
@@ -73,7 +75,7 @@ public class VideoController {
 
     @GetMapping("/get/channel-videos/{channelId}")
     public ResponseEntity<Page<VideoPlaylistInfoDTO>> channelVideos(@RequestParam(name = "page", defaultValue = "1") Integer page,
-                                                                    @RequestParam(name = "size", defaultValue = "20") Integer size,
+                                                                    @RequestParam(name = "size", defaultValue = "200") Integer size,
                                                                     @PathVariable String channelId) {
         return ResponseEntity.ok(videoService.getChannelVideos(channelId, page-1, size));
     }

@@ -23,6 +23,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
@@ -78,11 +79,13 @@ public class VideoService {
         video.setDislikeCount(0L);
     }
 
-    public String updateDetail(String videoId, VideoDetailUpdateDTO dto) {
+    public String updateDetail(String videoId, VideoDetailUpdateDTO dto, MultipartFile file) {
         VideoEntity video = videoRepository.findById(videoId)
                 .orElseThrow(() -> new ItemNotFoundException("Video not found"));
 
         isProfileChannelOwner(video.getChannelId());
+
+        String previewId = attachService.upload(file).getId();
 
         video.setTitle(dto.getTitle());
         video.setDescription(dto.getDescription());
@@ -93,7 +96,7 @@ public class VideoService {
             if (!ok) {
                 throw new AppBadException("Something went wrong");
             }
-            video.setPreviewAttachId(dto.getPreviewAttachId());
+            video.setPreviewAttachId(previewId);
         }
 
         videoRepository.save(video);
@@ -116,7 +119,7 @@ public class VideoService {
         }
     }
 
-    public Integer increaseViewCount(String videoId) {
+    public Long increaseViewCount(String videoId) {
         int effRow = videoRepository.increaseViewCount(videoId);
 
         if (effRow > 0) {

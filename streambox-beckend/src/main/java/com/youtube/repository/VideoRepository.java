@@ -30,7 +30,8 @@ public interface VideoRepository extends CrudRepository<VideoEntity, String> {
             "WHERE v.id = ?1 ")
     int increaseViewCount(String videoId);
 
-    Integer findViewCountById(String id);
+    @Query("SELECT v.viewCount FROM VideoEntity v WHERE v.id = ?1")
+    Long findViewCountById(String id);
 
     @Query("SELECT v.id AS id, v.title AS title, v.viewCount AS viewCount," +
             " v.publishedDate AS publishedDate, v.attach.duration AS duration," +
